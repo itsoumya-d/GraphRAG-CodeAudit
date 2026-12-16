@@ -19,10 +19,16 @@ from graphrag_audit.graph import KnowledgeGraph  # noqa: E402
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repo", default=str(ROOT / "data" / "sample_repo"))
+    default_repo = ROOT / "data" / "sample_repo"
+    parser.add_argument("--repo", default=str(default_repo))
     parser.add_argument("--questions", type=int, default=100)
     parser.add_argument(
         "--out", default=str(ROOT / "experiments" / "eval_results.json")
+    )
+    parser.add_argument(
+        "--questions-out",
+        help="where to write the generated questions (default: data/questions_100.jsonl "
+        "for the sample repo, otherwise questions.jsonl next to --out)",
     )
     args = parser.parse_args()
 
@@ -34,7 +40,12 @@ def main() -> int:
     corpus = extract_repository(args.repo)
     graph = KnowledgeGraph().from_corpus(corpus)
     questions = generate_questions(corpus, graph, args.questions)
-    questions_path = ROOT / "data" / "questions_100.jsonl"
+    if args.questions_out:
+        questions_path = Path(args.questions_out)
+    elif Path(args.repo).resolve() == default_repo.resolve():
+        questions_path = ROOT / "data" / "questions_100.jsonl"
+    else:
+        questions_path = destination.parent / "questions.jsonl"
     questions_path.write_text(
         "\n".join(json.dumps({"id": f"q-{i+1:03d}", "question": q}) for i, q in enumerate(questions))
         + "\n",

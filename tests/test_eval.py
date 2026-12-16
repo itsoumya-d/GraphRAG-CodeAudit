@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: MIT
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,7 +11,8 @@ from graphrag_audit.index import tokenize
 from graphrag_audit.judge import HeuristicJudge
 from graphrag_audit.types import QueryResult
 
-ROOT = Path(__file__).resolve().parent.parent / "data" / "sample_repo"
+PROJECT = Path(__file__).resolve().parent.parent
+ROOT = PROJECT / "data" / "sample_repo"
 
 
 class EvalTests(unittest.TestCase):
@@ -37,6 +41,27 @@ class EvalTests(unittest.TestCase):
         self.assertGreaterEqual(result["win_rate"], 0.0)
         self.assertLessEqual(result["win_rate"], 1.0)
         self.assertEqual(len(result["details"]), 20)
+
+    def test_evaluating_another_repo_keeps_committed_questions(self):
+        questions = PROJECT / "data" / "questions_100.jsonl"
+        before = questions.read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            (repo / "only.py").write_text("def only():\n    return 1\n")
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(PROJECT / "scripts" / "evaluate.py"),
+                    "--repo", str(repo),
+                    "--questions", "5",
+                    "--out", str(Path(tmp) / "out.json"),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            self.assertEqual(questions.read_bytes(), before)
+            self.assertTrue((Path(tmp) / "questions.jsonl").exists())
 
 
 if __name__ == "__main__":
