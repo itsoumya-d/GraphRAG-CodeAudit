@@ -50,7 +50,7 @@ local entity search          global map-reduce search
 
 ```bash
 python -m pip install -e .
-python scripts/evaluate.py
+python scripts/evaluate_gold.py
 python scripts/query.py "What security risks exist in auth.py?" --mode global
 python scripts/query.py "password hashing risks" --mode local
 ```
@@ -81,10 +81,49 @@ it falls back to the deterministic Louvain hierarchy and reports
 
 ## Measured evaluation
 
-The synthetic sample repository has 5 files, 5 text units, 27 entities, 23
-relationships, and 7 risk claims. The harness generates 100 sensemaking
-questions and scores global GraphRAG against flat vector RAG with a deterministic
-rubric judge:
+All numbers below come from the synthetic sample repository
+(`data/sample_repo`: 5 files, 5 text units, 27 entities, 23 relationships, 7
+risk claims). That fixture is deliberately vulnerable and the regex claim
+detectors were written with it in view, so these are small, optimistic,
+in-distribution results, not evidence about real codebases.
+
+### Hand-labelled findings (independent ground truth)
+
+`data/gold/sample_repo_gold.json` holds 12 questions and 11 findings written by
+reading the five source files directly, not from extractor, graph or answer
+output. Four of the findings are things the regex detectors do not look for (a
+secret embedded in issued tokens, a non-constant-time password comparison, and
+two API endpoints that reach the pickle and SQL sinks). An answer is credited
+with a finding only when its body (the trailing `Sources:` list excluded)
+contains the vulnerable source string or the function names involved.
+
+```bash
+python scripts/evaluate_gold.py
+```
+
+| System | Findings found | Finding recall | File recall | File precision |
+|---|---:|---:|---:|---:|
+| GraphRAG global (default `top_k=3`) | 15/23 | 0.681 | 0.958 | 0.333 |
+| GraphRAG local | 13/23 | 0.556 | 0.708 | 0.500 |
+| Flat vector RAG baseline | 2/23 | 0.125 | 1.000 | 0.217 |
+
+Measured with the default install (`louvain-fallback`); with `.[leiden]`
+installed, global search finds 16/23. Read these with care:
+
+- No system found the secret-in-token or the timing-unsafe comparison, because
+  neither is a regex pattern; GraphRAG's advantage here is that it quotes the
+  regex claims, which the flat baseline does not.
+- The flat baseline is weak by construction: it returns only source lines that
+  share a word with the question.
+- With five files every system cites most of the repository, so the file
+  recall and precision columns separate little.
+- 12 questions written by one labeller is a smoke test, not a benchmark.
+
+### Rubric proxy (circular; kept for reference)
+
+`python scripts/evaluate.py` runs the older harness: 100 questions generated
+from the same graph by templates, scored by the deterministic rubric in
+`judge.py`.
 
 | Metric | GraphRAG | Flat vector RAG |
 |---|---:|---:|
@@ -94,13 +133,14 @@ rubric judge:
 | Directness | 7.72 | 7.40 |
 | **Average** | **7.58** | **7.07** |
 
-GraphRAG wins **64/100** questions. It gains on actionable empowerment and
-directness; comprehensiveness and diversity tie because both systems can draw
-from the same five source files in this tiny corpus.
-
-This is a reproducible harness result on a synthetic repository, **not** a
-replication of the paper's LLM-as-a-judge study on real enterprise corpora. See
-[RESULTS.md](RESULTS.md) for the full methodology and limitations.
+GraphRAG scores higher on 64 of the 100 questions, but this does **not** show
+that it answers better. The empowerment metric counts verbs such as "use",
+"avoid", "replace" and "review", and GraphRAG's community-report template
+inserts exactly those verbs as "recommended actions"; the baseline has no such
+text. Comprehensiveness and diversity saturate at this corpus size and tie.
+The questions come from the graph being evaluated. Use the hand-labelled table
+above instead. Neither harness replicates the paper's LLM-as-a-judge study.
+See [RESULTS.md](RESULTS.md) for details.
 
 ### Real repository audit
 
@@ -124,6 +164,13 @@ only flags SQL built from an f-string rather than every `execute(...)` call.
 Parameterized SQL is no longer reported. Raw output:
 `experiments/real_repo_audit.json`.
 
+The table above is the 2026-11-01 snapshot. Re-running
+`python scripts/audit_repo.py --repo .` on the current tree (which now includes
+the TS/JS fixture and more tests) reports 35 files, 159 entities, 413 edges, 17
+claims, 38 communities and modularity 0.7356. Most of those claims are the
+intended fixture findings; at least three are false positives from string
+literals inside test files (`shell=True` and `eval(...)` written as test input).
+
 Boundary: Python AST plus tree-sitter TypeScript/JavaScript/TSX AST; risk
 claims are regex patterns, not an LLM judge; the sample fixture repository is
 intentionally vulnerable and its claims are expected.
@@ -145,10 +192,12 @@ intentionally vulnerable and its claims are expected.
 python -m unittest discover -s tests -v
 ```
 
-22 tests cover graph weights and modularity, hierarchical communities,
+30 tests cover graph weights and modularity, hierarchical communities,
 deterministic Louvain, Python and TypeScript/JavaScript extraction, provenance
-for every claim, local/global queries, the flat baseline, judge behaviour, the
-100-question harness, and SQLite persistence.
+for every claim, community reports, local/global queries, the flat baseline,
+judge behaviour, both evaluation harnesses, and SQLite persistence. The six
+TypeScript/JavaScript tests are skipped when the tree-sitter grammars are not
+installed.
 
 ## Infrastructure status
 
@@ -156,8 +205,10 @@ for every claim, local/global queries, the flat baseline, judge behaviour, the
   Oracle adapter requires database credentials and is not deployed here.
 - **3D WebGL community explorer / Hugging Face Space:** not built; Hugging Face
   authentication and the Mobbin MCP were unavailable.
-- **LLM-as-a-judge:** the harness accepts a judge implementation, but the
-  measured table uses the deterministic rubric so it runs without API keys.
+- **LLM-as-a-judge:** not implemented. `run_evaluation` always uses the
+  deterministic `HeuristicJudge`; no hosted model is called anywhere. (Only
+  `summarize_communities` accepts an optional `llm` callable for rewriting
+  reports, and nothing in the repo passes one.)
 - **Leiden:** real Leiden is optional; the committed result uses the honest
   Louvain fallback.
 
