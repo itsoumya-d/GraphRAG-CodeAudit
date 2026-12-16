@@ -96,6 +96,8 @@ secret embedded in issued tokens, a non-constant-time password comparison, and
 two API endpoints that reach the pickle and SQL sinks). An answer is credited
 with a finding only when its body (the trailing `Sources:` list excluded)
 contains the vulnerable source string or the function names involved.
+The labels were drafted during a code review of this repo, so read the file
+and correct anything you disagree with before citing the result.
 
 ```bash
 python scripts/evaluate_gold.py

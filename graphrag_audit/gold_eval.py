@@ -4,9 +4,11 @@
 The rubric judge in ``judge.py`` scores answers by counting words such as
 "use" or "avoid", which the community-report template inserts, and its
 questions are generated from the same graph. This module is the independent
-check: questions and expected findings are written by a person reading the
-source files (see ``data/gold/``), and an answer is scored only on whether it
-points at those findings and cites the files that hold them.
+check: questions and expected findings are written by reading the source
+files, not from tool output (see ``data/gold/``), and an answer is scored only
+on whether it points at those findings and cites the files that hold them.
+The labels were drafted during a code review; the maintainer should read them
+before citing the result.
 """
 
 from __future__ import annotations
