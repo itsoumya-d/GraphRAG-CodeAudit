@@ -1,0 +1,391 @@
+{
+  "repo": "data/sample_repo",
+  "questions": 12,
+  "gold_findings_total": 23,
+  "distinct_findings": 11,
+  "community_method": "louvain-fallback",
+  "systems": {
+    "graphrag_global": {
+      "finding_recall": 0.681,
+      "file_recall": 0.958,
+      "file_precision": 0.333,
+      "findings_found": 15
+    },
+    "graphrag_local": {
+      "finding_recall": 0.556,
+      "file_recall": 0.708,
+      "file_precision": 0.5,
+      "findings_found": 13
+    },
+    "flat_vector_rag": {
+      "finding_recall": 0.125,
+      "file_recall": 1.0,
+      "file_precision": 0.217,
+      "findings_found": 2
+    }
+  },
+  "details": [
+    {
+      "id": "g-01",
+      "question": "What security risks exist in auth.py?",
+      "gold": [
+        "auth-hardcoded-secret",
+        "auth-md5-password-hash",
+        "auth-nonconstant-compare",
+        "auth-secret-in-token"
+      ],
+      "graphrag_global": {
+        "found": [
+          "auth-hardcoded-secret",
+          "auth-md5-password-hash"
+        ],
+        "finding_recall": 0.5,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "auth-hardcoded-secret",
+          "auth-md5-password-hash"
+        ],
+        "finding_recall": 0.5,
+        "file_recall": 1.0,
+        "file_precision": 0.5
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-02",
+      "question": "What security risks exist in db.py?",
+      "gold": [
+        "db-sql-injection"
+      ],
+      "graphrag_global": {
+        "found": [
+          "db-sql-injection"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 0.0,
+        "file_precision": 0.0
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-03",
+      "question": "What security risks exist in files.py?",
+      "gold": [
+        "files-pickle-loads",
+        "files-shell-true",
+        "files-os-system"
+      ],
+      "graphrag_global": {
+        "found": [
+          "files-pickle-loads",
+          "files-shell-true",
+          "files-os-system"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "files-pickle-loads",
+          "files-shell-true",
+          "files-os-system"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.5
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-04",
+      "question": "What security risks exist in payments.py?",
+      "gold": [
+        "payments-pii-log"
+      ],
+      "graphrag_global": {
+        "found": [
+          "payments-pii-log"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "payments-pii-log"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 1.0
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-05",
+      "question": "What security risks does the API layer in api.py expose?",
+      "gold": [
+        "api-restore-reaches-pickle",
+        "api-login-reaches-sqli"
+      ],
+      "graphrag_global": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 1.0
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-06",
+      "question": "Where is user input used to build a shell command?",
+      "gold": [
+        "files-shell-true",
+        "files-os-system"
+      ],
+      "graphrag_global": {
+        "found": [
+          "files-shell-true",
+          "files-os-system"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "files-shell-true",
+          "files-os-system"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.5
+      },
+      "flat_vector_rag": {
+        "found": [
+          "files-shell-true"
+        ],
+        "finding_recall": 0.5,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-07",
+      "question": "Which code handles passwords insecurely?",
+      "gold": [
+        "auth-md5-password-hash",
+        "auth-nonconstant-compare"
+      ],
+      "graphrag_global": {
+        "found": [
+          "auth-md5-password-hash"
+        ],
+        "finding_recall": 0.5,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "auth-md5-password-hash"
+        ],
+        "finding_recall": 0.5,
+        "file_recall": 1.0,
+        "file_precision": 0.5
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-08",
+      "question": "Where are secrets hardcoded or leaked?",
+      "gold": [
+        "auth-hardcoded-secret",
+        "auth-secret-in-token"
+      ],
+      "graphrag_global": {
+        "found": [
+          "auth-hardcoded-secret"
+        ],
+        "finding_recall": 0.5,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 0.0,
+        "file_precision": 0.0
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-09",
+      "question": "Which API endpoint can trigger unsafe deserialization of a file?",
+      "gold": [
+        "api-restore-reaches-pickle"
+      ],
+      "graphrag_global": {
+        "found": [
+          "api-restore-reaches-pickle"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "api-restore-reaches-pickle"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.5
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-10",
+      "question": "Which API endpoint reaches the database query that is vulnerable to SQL injection?",
+      "gold": [
+        "api-login-reaches-sqli"
+      ],
+      "graphrag_global": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "api-login-reaches-sqli"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.5
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-11",
+      "question": "Is customer personal data written to the logs?",
+      "gold": [
+        "payments-pii-log"
+      ],
+      "graphrag_global": {
+        "found": [
+          "payments-pii-log"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 0.0,
+        "file_precision": 0.0
+      },
+      "flat_vector_rag": {
+        "found": [
+          "payments-pii-log"
+        ],
+        "finding_recall": 1.0,
+        "file_recall": 1.0,
+        "file_precision": 0.2
+      }
+    },
+    {
+      "id": "g-12",
+      "question": "List every injection risk in the repository.",
+      "gold": [
+        "db-sql-injection",
+        "files-shell-true",
+        "files-os-system"
+      ],
+      "graphrag_global": {
+        "found": [
+          "files-shell-true",
+          "files-os-system"
+        ],
+        "finding_recall": 0.667,
+        "file_recall": 0.5,
+        "file_precision": 0.333
+      },
+      "graphrag_local": {
+        "found": [
+          "files-shell-true",
+          "files-os-system"
+        ],
+        "finding_recall": 0.667,
+        "file_recall": 0.5,
+        "file_precision": 1.0
+      },
+      "flat_vector_rag": {
+        "found": [],
+        "finding_recall": 0.0,
+        "file_recall": 1.0,
+        "file_precision": 0.4
+      }
+    }
+  ],
+  "note": "Hand-labelled questions and findings written from the source files; string-match scoring of answer text and file-level citations. Small synthetic corpus whose regex detectors were written for it."
+}
