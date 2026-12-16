@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,13 @@ from graphrag_audit.extract import extract_repository
 ROOT = Path(__file__).resolve().parent.parent / "data" / "sample_repo_ts"
 
 
+HAS_TREE_SITTER = all(
+    importlib.util.find_spec(name) is not None
+    for name in ("tree_sitter", "tree_sitter_javascript", "tree_sitter_typescript")
+)
+
+
+@unittest.skipUnless(HAS_TREE_SITTER, "tree-sitter grammars not installed (pip install -e .)")
 class TypeScriptExtractionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

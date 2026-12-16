@@ -1,0 +1,31 @@
+{
+  "description": "Hand-labelled questions for data/sample_repo. Labels were written by reading the five source files directly, not from extractor, graph, report or answer output. Each finding is matched when every group in 'all_of' has at least one of its strings in the answer body (case-insensitive, the trailing 'Sources:' list excluded). Strings are taken from the vulnerable source line or the function names involved, so any system that quotes or names the code can match them.",
+  "repo": "data/sample_repo",
+  "findings": {
+    "auth-hardcoded-secret": {"file": "auth.py", "line": 5, "all_of": [["dev-secret-change-me"]]},
+    "auth-md5-password-hash": {"file": "auth.py", "line": 10, "all_of": [["hashlib.md5"]]},
+    "auth-nonconstant-compare": {"file": "auth.py", "line": 14, "all_of": [["hash_password(password) == digest"]]},
+    "auth-secret-in-token": {"file": "auth.py", "line": 18, "all_of": [["{SECRET_KEY}"]]},
+    "db-sql-injection": {"file": "db.py", "line": 10, "all_of": [["WHERE email = '{email}'"]]},
+    "files-pickle-loads": {"file": "files.py", "line": 10, "all_of": [["pickle.loads"]]},
+    "files-shell-true": {"file": "files.py", "line": 15, "all_of": [["shell=True"]]},
+    "files-os-system": {"file": "files.py", "line": 20, "all_of": [["os.system(f"]]},
+    "payments-pii-log": {"file": "payments.py", "line": 8, "all_of": [["charging customer"]]},
+    "api-restore-reaches-pickle": {"file": "api.py", "line": 14, "all_of": [["restore_snapshot"], ["pickle"]]},
+    "api-login-reaches-sqli": {"file": "api.py", "line": 7, "all_of": [["login"], ["find_user"], ["WHERE email = '{email}'", "f-string", "SQL"]]}
+  },
+  "questions": [
+    {"id": "g-01", "question": "What security risks exist in auth.py?", "gold": ["auth-hardcoded-secret", "auth-md5-password-hash", "auth-nonconstant-compare", "auth-secret-in-token"]},
+    {"id": "g-02", "question": "What security risks exist in db.py?", "gold": ["db-sql-injection"]},
+    {"id": "g-03", "question": "What security risks exist in files.py?", "gold": ["files-pickle-loads", "files-shell-true", "files-os-system"]},
+    {"id": "g-04", "question": "What security risks exist in payments.py?", "gold": ["payments-pii-log"]},
+    {"id": "g-05", "question": "What security risks does the API layer in api.py expose?", "gold": ["api-restore-reaches-pickle", "api-login-reaches-sqli"]},
+    {"id": "g-06", "question": "Where is user input used to build a shell command?", "gold": ["files-shell-true", "files-os-system"]},
+    {"id": "g-07", "question": "Which code handles passwords insecurely?", "gold": ["auth-md5-password-hash", "auth-nonconstant-compare"]},
+    {"id": "g-08", "question": "Where are secrets hardcoded or leaked?", "gold": ["auth-hardcoded-secret", "auth-secret-in-token"]},
+    {"id": "g-09", "question": "Which API endpoint can trigger unsafe deserialization of a file?", "gold": ["api-restore-reaches-pickle"]},
+    {"id": "g-10", "question": "Which API endpoint reaches the database query that is vulnerable to SQL injection?", "gold": ["api-login-reaches-sqli"]},
+    {"id": "g-11", "question": "Is customer personal data written to the logs?", "gold": ["payments-pii-log"]},
+    {"id": "g-12", "question": "List every injection risk in the repository.", "gold": ["db-sql-injection", "files-shell-true", "files-os-system"]}
+  ]
+}

@@ -45,13 +45,18 @@ def summarize_communities(
         )
         child_reports = [reports[child] for child in community.children if child in reports]
         child_text = " ".join(report.summary for report in child_reports[:3])
-        risk_text = "; ".join(risks) if risks else "no high-signal risks extracted"
-        recommendation = _recommendation(risk_text)
+        if risks:
+            risk_text = "; ".join(risks)
+            risk_sentence = (
+                f"Key risks: {risk_text}. "
+                f"Recommended action: {_recommendation(risk_text)} "
+            )
+        else:
+            risk_sentence = "No risk claims extracted. "
         summary = (
             f"Community {community.id} at level {community.level} contains "
             f"{len(entity_ids)} entities ({', '.join(types) or 'unknown'}). "
-            f"Key risks: {risk_text}. "
-            f"Recommended action: {recommendation} "
+            f"{risk_sentence}"
             f"Related components: {', '.join(names[:8]) or 'none'}. "
             f"{child_text}"
         ).strip()
